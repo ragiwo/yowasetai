@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>看板娘は酔わせたい</title>
+<meta name="theme-color" content="#1d140e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="酔わせたい">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-fx="normal" class="p-sober e-sober">
+
+  <!-- ===== タイトル ===== -->
+  <section id="s-title" class="screen">
+    <div class="title-bg"><i style="background-image:url(assets/enemy_aoi.png)"></i><i style="background-image:url(assets/enemy_shino.png)"></i><i style="background-image:url(assets/enemy_hiou.png)"></i></div>
+    <div class="title-shade"></div>
+    <div class="noren"><b></b><b></b><b></b><b></b><b></b></div>
+    <div class="lantern l1"></div><div class="lantern l2"></div>
+    <div class="title-wrap">
+      <div class="title-sub deco distort">唎酒師見習い、修業の夜</div>
+      <h1 class="title deco distort">看板娘は<br>酔わせたい</h1>
+      <div class="menu">
+        <button class="btn big" data-go="select">修業を始める</button>
+        <button class="btn" data-go="notes">利き酒ノート</button>
+        <button class="btn" data-go="deck">デッキ</button>
+        <div class="menu-row"><button class="btn ghost" data-act="rules">遊び方</button><button class="btn ghost" data-act="settings">設定</button></div>
+      </div>
+      <button class="btn ghost small" data-act="reset" style="margin-top:12px">進行リセット</button>
+      <div class="title-foot">試作版</div>
+    </div>
+  </section>
+
+  <!-- ===== 敵選択 ===== -->
+  <section id="s-select" class="screen sub">
+    <header class="sub-head"><button class="back" data-go="title">‹ もどる</button><h2 class="deco distort">相手を選ぶ</h2><span></span></header>
+    <div id="enemyList" class="enemy-list"></div>
+    <p class="hint">酔い度が耐久度に達した側の負け。固定デッキで1戦だけ戦います。</p>
+  </section>
+
+  <!-- ===== デッキ ===== -->
+  <section id="s-deck" class="screen sub">
+    <header class="sub-head"><button class="back" data-go="title">‹ もどる</button><h2>デッキ</h2><button class="mini" id="deckReset">初期デッキ</button></header>
+    <div class="deck-cap"><span id="deckCount"></span>　上のカードを選び、下のプールから入れ替え。長押しで詳細。</div>
+    <div id="deckSlots" class="deck-slots"></div>
+    <div class="pool-head">プール</div>
+    <div id="deckPool" class="pool"></div>
+  </section>
+
+  <!-- ===== 利き酒ノート ===== -->
+  <section id="s-notes" class="screen sub">
+    <header class="sub-head"><button class="back" data-go="title">‹ もどる</button><h2 class="deco distort">利き酒ノート</h2><span id="notesCount" class="cnt"></span></header>
+    <p class="hint top">戦闘で一度見た形態が書き込まれます。</p>
+    <div id="notesList" class="notes-list"></div>
+  </section>
+
+  <!-- ===== 戦闘 ===== -->
+  <section id="s-battle" class="screen battle">
+    <div class="stage" id="stage">
+      <div class="scene" id="scene">
+        <div class="wall"></div>
+        <div class="enemy" id="enemy"><div class="estack">
+          <img id="eImg" alt="" draggable="false">
+          <img id="eGhost" class="ghost" alt="" draggable="false">
+          <div class="blush" id="eBlush"></div>
+          <div class="haze" id="eHaze"></div>
+        </div></div>
+      </div>
+      <div class="fx fxblur"></div><div class="fx fxnoise"></div>
+      <div class="noren"><b></b><b></b><b></b><b></b><b></b></div>
+      <div class="lantern l1"></div><div class="lantern l2"></div>
+      <div class="plaque" id="plaque">
+        <div class="pname deco distort" id="pName"></div>
+        <div class="pinfo" id="pInfo"></div>
+        <div class="intent" id="intent"></div>
+      </div>
+      <div class="gauges" id="gauges">
+        <div class="gcol" id="gE"><div class="who deco">相手</div><div class="gnum"><small>酔い</small><b id="gEd">0</b></div><div class="gnum"><small>耐久</small><b id="gEe">0</b></div><div class="gauge"><i class="gbase"></i><i class="gfill"></i><i class="gt t1"></i><i class="gt t2"></i><i class="gt t3"></i></div><div class="gtag" id="gEt">しらふ</div></div>
+        <div class="gcol" id="gP"><div class="who deco">自分</div><div class="gnum"><small>酔い</small><b id="gPd">0</b></div><div class="gnum"><small>耐久</small><b id="gPe">20</b></div><div class="gauge"><i class="gbase"></i><i class="gfill"></i><i class="gt t1"></i><i class="gt t2"></i><i class="gt t3"></i></div><div class="gtag" id="gPt">しらふ</div></div>
+      </div>
+      <div class="bubble deco-text" id="bubble"><span id="bubbleText" class="distort"></span></div>
+      <button class="gear" id="btnMenu" aria-label="メニュー">☰</button>
+    </div>
+
+    <div class="table" id="table">
+      <div class="cups-wrap"><div class="cap">相手の積み酒</div><div class="cups" id="cups"></div></div>
+      <div class="tokkuri" aria-hidden="true">
+        <svg viewBox="0 0 90 60" width="86" height="58"><g>
+          <path d="M22 54 Q14 54 14 44 Q14 34 22 28 L22 12 Q22 8 26 8 L32 8 Q36 8 36 12 L36 28 Q44 34 44 44 Q44 54 36 54 Z" fill="#e9e1cf" stroke="#4a3626" stroke-width="1.6"/>
+          <path d="M20 40 Q29 36 38 40" stroke="#2b3a66" stroke-width="3" fill="none"/>
+          <ellipse cx="29" cy="8" rx="5" ry="1.8" fill="#4a3626"/>
+          <path d="M58 46 Q58 56 68 56 L72 56 Q82 56 82 46 L84 40 L56 40 Z" fill="#f3ecd8" stroke="#4a3626" stroke-width="1.6"/>
+          <ellipse cx="70" cy="40.5" rx="14" ry="3" fill="#d9a54a" opacity=".85"/>
+        </g></svg>
+      </div>
+      <div class="chips-wrap"><div class="cap">場の効果</div><div class="chips" id="chips"></div></div>
+    </div>
+
+    <div class="detail" id="detail"></div>
+
+    <div class="handwrap"><div class="hand" id="hand"></div></div>
+
+    <div class="bar">
+      <div class="energy"><span class="el">酒力</span><span id="energy"></span></div>
+      <div class="piles" id="piles"></div>
+      <button class="btn endbtn" id="btnEnd">ターン終了</button>
+    </div>
+
+    <div class="fx fxvig"></div>
+    <div id="floats"></div>
+    <div id="banner"></div>
+  </section>
+
+  <!-- ===== 結果 ===== -->
+  <section id="s-result" class="screen result">
+    <div class="rbox">
+      <div class="rtitle deco" id="rTitle"></div>
+      <div class="rline" id="rLine"></div>
+      <div class="rstat" id="rStat"></div>
+      <div class="rbtns" id="rBtns"></div>
+    </div>
+  </section>
+
+  <!-- ===== モーダル ===== -->
+  <div class="modal" id="m-card"><div class="sheet" id="cardSheet"></div></div>
+  <div class="modal" id="m-choice"><div class="sheet" id="choiceSheet"></div></div>
+  <div class="modal" id="m-settings"><div class="sheet" id="settingsSheet"></div></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/dialogues.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

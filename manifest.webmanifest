@@ -1,0 +1,17 @@
+{
+  "name": "看板娘は酔わせたい",
+  "short_name": "酔わせたい",
+  "description": "日本酒をテーマにした1対1のカードバトル（試作）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#1d140e",
+  "theme_color": "#1d140e",
+  "lang": "ja",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
