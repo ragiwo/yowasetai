@@ -35,3 +35,50 @@
 - デッキ編集は解放済みカードから10枚ちょうど、同名2枚まで。未解放は「未解放・○○の報酬」と表示。
 - タイトルの「進行リセット」で解放状況とデッキを初期化（利き酒ノートは残る）。
 - 難易度の目安（`node sim/sim.js 3000`）：初期デッキ 澪90〜100%／獺祭50〜70%／赤武10〜30%、フル解放デッキ 赤武50〜70%。
+
+## カード絵の差し替え
+通常は `js/cardart.js` のインラインSVG（モチーフ）＋系統カラーの背景で表示。`assets/cards/<カードID>.png` を置くと、**SVGより優先**して表示される（手札・カード詳細・ノートの詳細シート）。
+- 推奨サイズ：横長 64:46 に近い比率（例 640×460）。`object-fit: cover` で切り抜かれる。
+- 拡張子を変える場合は `js/cardart.js` の `ART_EXT`。画像が無いIDは1回だけ確認して以後は確認しない。
+- 置いたら `service-worker.js` の `VERSION` を上げるとスマホのキャッシュが更新される。
+
+| ファイル名 | カード | 種類 |
+|---|---|---|
+| `assets/cards/101.png` | 大吟醸・冷酒 | 銘柄 |
+| `assets/cards/102.png` | 大吟醸・ひや | 銘柄 |
+| `assets/cards/103.png` | 大吟醸・熱燗 | 銘柄 |
+| `assets/cards/104.png` | 吟醸・冷酒 | 銘柄 |
+| `assets/cards/105.png` | 吟醸・ひや | 銘柄 |
+| `assets/cards/106.png` | 吟醸・温燗 | 銘柄 |
+| `assets/cards/107.png` | 純米・冷酒 | 銘柄 |
+| `assets/cards/108.png` | 純米・ひや | 銘柄 |
+| `assets/cards/109.png` | 純米・熱燗 | 銘柄 |
+| `assets/cards/110.png` | 本醸造・冷酒 | 銘柄 |
+| `assets/cards/111.png` | 本醸造・ひや | 銘柄 |
+| `assets/cards/112.png` | 本醸造・熱燗 | 銘柄 |
+| `assets/cards/113.png` | スパークリング | 銘柄 |
+| `assets/cards/114.png` | 貴醸酒 | 銘柄 |
+| `assets/cards/115.png` | 低アルコール酒 | 銘柄 |
+| `assets/cards/116.png` | 秘蔵の大吟醸 | 銘柄 |
+| `assets/cards/13.png` | もっきり注ぎ | 注ぎ方 |
+| `assets/cards/14.png` | 献杯 | 注ぎ方 |
+| `assets/cards/15.png` | 回し飲み | 注ぎ方 |
+| `assets/cards/16.png` | 一気あおり | 注ぎ方 |
+| `assets/cards/17.png` | 徳利の追加 | 注ぎ方 |
+| `assets/cards/18.png` | ラストオーダー | 注ぎ方 |
+| `assets/cards/19.png` | 枝豆 | 肴 |
+| `assets/cards/20.png` | 塩辛 | 肴 |
+| `assets/cards/21.png` | 刺身の盛り合わせ | 肴 |
+| `assets/cards/22.png` | 漬物の盛り合わせ | 肴 |
+| `assets/cards/23.png` | 和らぎ水 | 水・場 |
+| `assets/cards/24.png` | お冷やの追加 | 水・場 |
+| `assets/cards/25.png` | 付き合い酒（乾杯） | 水・場 |
+| `assets/cards/26.png` | 利き酒 | 水・場 |
+| `assets/cards/27.png` | 酔いが回る | 水・場 |
+| `assets/cards/28.png` | 止めの燗 | 水・場 |
+| `assets/cards/29.png` | お品書きをめくる | ドロー |
+| `assets/cards/30.png` | 大将のおすすめ | ドロー |
+| `assets/cards/31.png` | 相席の縁 | ドロー |
+
+## 保存データについて
+銘柄カードを16種に入れ替えた際、旧銘柄（旧ID 1〜12）は廃止。保存データに旧IDが残っていても無視され、デッキが無効なら初期デッキに戻る。旧銘柄の解放は引き継がれない（注ぎ方・肴・水カードは引き継ぎ）。

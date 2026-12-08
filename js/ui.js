@@ -103,8 +103,10 @@
     });
     sh.innerHTML = `<div class="sh-head"><span class="kd2 k-${c.kind}">${D.KIND_NAMES[c.kind]}</span>
         ${c.type ? `<span class="ty t-${c.type}">${c.type}</span>` : ''}<span class="cs">コスト ${c.cost}</span></div>
+      <div class="art sheet-art t-${c.type || ''} k-${c.kind}"></div>
       <h3>${c.name}</h3><div class="axis">${axis}</div>${rows}
       <button class="btn close">とじる</button>`;
+    YART.mount($('.sheet-art', sh), c);
     $('.close', sh).onclick = () => $('#m-card').classList.remove('show');
     openModal('#m-card');
   }
@@ -235,6 +237,7 @@
     clearTimeout(resultTimer);
     closeModals();
     $('#s-result').classList.remove('active');
+    YFX.reset();
     def = D.ENEMIES[id];
     G = new E.Game(id, deck);
     newUnlocks = 0; selected = null; lastLine = '';
@@ -305,17 +308,18 @@
   async function processEvents() {
     const evs = G.drain();
     floatSeq = 0;
-    let best = null, weakSay = false;
+    let best = null, sipped = false;
     const seq = [];
     for (const ev of evs) {
       switch (ev.type) {
         case 'sfx': AUD.se(ev.name); break;
-        case 'float': float(ev); break;
+        case 'float': float(ev); if (ev.who === 'e' && ev.tone === 'hit' && !sipped) { sipped = true; YFX.enemy('sip'); } break;
+        case 'bandChange': if (ev.who === 'e' && ev.up) YFX.enemy('big'); break;
         case 'say': if (!best || ev.pri >= best.pri) best = ev; break;
         case 'tsumiAdd': pulse('#cups'); break;
         case 'tsumi': pulse('#cups'); break;
         case 'banner': seq.push({ main: ev.text.split('　— ')[0], sub: ev.text.split('　— ')[1], tone: ev.tone, ms: ev.tone === 'gap' ? 1250 : 800 }); break;
-        case 'enemyAct': seq.push({ main: `${def.name}「${ev.name}」`, sub: ev.text, tone: 'enemy', ms: 850 }); break;
+        case 'enemyAct': if (ev.kind === 'pour') YFX.enemy('lean'); seq.push({ main: `${def.name}「${ev.name}」`, sub: ev.text, tone: 'enemy', ms: 850 }); break;
         case 'weakChanged': seq.push({ main: `${def.name}の弱点が移ろった`, sub: '', tone: 'calm', ms: 700 }); break;
         case 'over': break;
       }
@@ -412,8 +416,9 @@
   function buildCard(inst) {
     const c = D.CARD_BY_ID[inst.id];
     const el = h('div', 'card k-' + c.kind + (c.type ? ' t-' + c.type : ''),
-      `<i class="stripe"></i><span class="cost"></span><span class="nm"></span><span class="kd">${D.KIND_MARK[c.kind]}</span><div class="tx"></div><div class="ft"></div>`);
+      `<i class="stripe"></i><div class="art"></div><span class="cost"></span><span class="nm"></span><span class="kd">${D.KIND_MARK[c.kind]}</span><div class="tx"></div><div class="ft"></div>`);
     el.dataset.uid = inst.uid;
+    YART.mount($('.art', el), c);
     bindLongPress(el, () => onCardTap(inst.uid), () => {
       const i = G && G.hand.findIndex(x => x.uid === inst.uid);
       openCardSheet(inst.id, i >= 0 ? G.formKeyFor(c) : null);
@@ -500,8 +505,12 @@
     if (i < 0) return;
     const chk = G.canPlay(i);
     if (!chk.ok) { toast(chk.reason); return; }
-    busy = true; selected = null;
+    busy = true;
+    const inst = G.hand[i], pc = D.CARD_BY_ID[inst.id], pf = G.formKeyFor(pc);
+    const pel = cardEls.get(inst.uid), prect = pel ? pel.getBoundingClientRect() : null;
+    selected = null;
     G.play(i);
+    YFX.card(pc, pf, prect);
     render();
     await processEvents();
     await handlePending();
@@ -521,6 +530,7 @@
         G.resolvePending(idx);
       } else if (pd.type === 'freePour') {
         const idx = await pickHand('コストなしで注ぐ酒を選ぶ', c => c.kind === 'sake', true);
+        if (idx != null) { const fc = D.CARD_BY_ID[G.hand[idx].id]; YFX.card(fc, G.formKeyFor(fc), null); }
         G.resolvePending(idx);
       }
       render();
@@ -583,11 +593,12 @@
     const win = G.over === 'win';
     AUD.se(win ? 'win' : 'lose');
     say(pickLine(win ? 'enemyLose' : 'playerLose'));
+    if (win) { YFX.down(); YFX.win(); } else YFX.lose();
     resultTimer = setTimeout(async () => {
       rewardName = null; rewardNote = '';
       if (G && G.over === 'win') await offerReward();
       showResult();
-    }, 1500);
+    }, win ? 2000 : 1700);
     return true;
   }
   let rewardName = null, rewardNote = '';
@@ -622,6 +633,7 @@
   }
   function abandon() {
     clearTimeout(resultTimer);
+    YFX.reset();
     G = null; busy = false;
     show('select');
   }

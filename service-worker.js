@@ -1,9 +1,9 @@
 /* オフライン対応: 起動に必要なファイルを事前キャッシュし、あとは「キャッシュ優先＋裏で更新」。
  * ファイルを更新したら VERSION を上げると、古いキャッシュが破棄される。 */
-const VERSION = 'yowasetai-v4';
+const VERSION = 'yowasetai-v5';
 const CORE = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
-  'js/data.js', 'js/dialogues.js', 'js/engine.js', 'js/audio.js', 'js/ui.js',
+  'js/data.js', 'js/dialogues.js', 'js/engine.js', 'js/cardart.js', 'js/audio.js', 'js/fx.js', 'js/ui.js',
   'assets/enemy_aoi.png', 'assets/enemy_shino.png', 'assets/enemy_hiou.png',
   'assets/icon-192.png', 'assets/icon-512.png'
 ];

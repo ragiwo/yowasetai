@@ -36,7 +36,7 @@ function run(enemy, seed, deck){
   return {r:g.over, t:g.turn, pd:g.p.drunk, pm:g.pmax||0};
 }
 // フル解放デッキ（強いカード中心。同名2枚まで）
-const FULL=[12,12,1,1,2,2,13,13,16,16]; // 秘蔵の大吟醸×2・純米大吟醸×2・熱燗×2・もっきり×2・一気あおり×2
+const FULL=[116,116,101,101,103,103,109,13,16,20]; // 秘蔵×2・大吟醸冷酒×2・大吟醸熱燗×2・純米熱燗・もっきり・一気あおり・塩辛
 const DECKS={ '初期デッキ':D.DEFAULT_DECK, 'フル解放':FULL };
 const only=process.argv[3];
 for(const [dn,deck] of Object.entries(DECKS)){
